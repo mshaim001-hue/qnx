@@ -1,0 +1,16 @@
+.env*
+*.key
+*.pem
+*.qcow2
+*.vmdk
+*.ifs
+*.img
+*.iso
+*.bin
+qnxsdp-env.sh
+__pycache__/
+*.egg-info/
+.venv/
+build/
+dist/
+artifacts/

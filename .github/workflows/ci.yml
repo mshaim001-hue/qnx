@@ -1,0 +1,22 @@
+name: Offline audit
+on:
+  pull_request:
+  push:
+    branches: ['dots/**']
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: make test
+      - run: make demo
+      - run: git apply --check --directory=examples/rt-motor-controller/broken artifacts/report/controller.patch
+      - run: PYTHONPATH=src python scripts/render_codelab.py && git diff --exit-code -- codelab/index.html

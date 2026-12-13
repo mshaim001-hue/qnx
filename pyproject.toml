@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qnx-rt-auditor"
+version = "0.1.0"
+description = "Offline-first QNX real-time source audit and evidence verifier"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+
+[project.scripts]
+qnx-rt-audit = "qnx_rt_audit.cli:main"
+qnx-rt-verify = "qnx_rt_audit.verify:main"
