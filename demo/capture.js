@@ -24,11 +24,21 @@ function panel(g){
   $("cards").append(e);
   const plot=e.querySelector("svg"), state=e.querySelector(".state"), late=e.querySelector(".count"), gap=e.querySelector(".gap");
   const [start,end]=g.display||[201000,501000], x=t=>20+t*.00096;
-  const band=svg(plot,"rect",{x:x(start),y:10,width:0,height:130,fill:"#ffbc71",opacity:".20"});
+  const band=svg(plot,"rect",{x:x(start),y:28,width:0,height:112,fill:"#ffbf00",opacity:".18"});
+  const bandLabel=svg(plot,"text",{x:x(start)+8,y:40,fill:"#ffe097","font-size":15,"font-weight":700});
+  bandLabel.textContent=g.display?"DISPLAY DOWN":"DISPLAY LOAD";
+  const markers=g.display?[["SIGKILL",start,"#ff8b8b"],["RESPAWNED",end,"#85bdff"]].map(([name,tint,color])=>{
+    const group=svg(plot,"g",{visibility:"hidden"});
+    svg(group,"line",{x1:x(tint),x2:x(tint),y1:23,y2:140,stroke:color,"stroke-width":2,"stroke-dasharray":"4 4"});
+    const label=svg(group,"text",{x:x(tint)+7,y:19,fill:color,"font-size":16,"font-weight":750});
+    label.textContent=name;return [tint,group];
+  }):[];
   for(let t=0;t<=1000000;t+=250000)svg(plot,"path",{d:"M"+x(t)+" 10v130",stroke:"#304467","stroke-width":2});
   let i=0,n=0,max=0;
   return t=>{
     band.setAttribute("width",Math.max(0,x(Math.min(t,end))-x(start)));
+    bandLabel.setAttribute("visibility",t>=start?"visible":"hidden");
+    for(const [at,marker] of markers)marker.setAttribute("visibility",t>=at?"visible":"hidden");
     while(i<g.ticks.length&&g.ticks[i][1]<=t){
       const [due,at,ok]=g.ticks[i];
       if(i)max=Math.max(max,at-g.ticks[i-1][1]);
@@ -48,20 +58,23 @@ function animate(gs,s,play){
   const drawPanels=gs.map(panel);
   return new Promise(resolve=>{
     let start;
+    const query=new URLSearchParams(location.search);
+    const frame=query.has("frame")?Math.max(0,Math.min(1100000,Number(query.get("frame"))||0)):null;
     const draw=now=>{
       if(id!==token)return resolve();
       if(start===undefined)start=now;
-      const t=play?(now-start)*1000:1100000;
+      const t=frame!==null?frame:play?(now-start)*1000:1100000;
       drawPanels.forEach(drawPanel=>drawPanel(t));
       if(!live){
-        let lines=["QNX 8.0.0 x86pc"];
-        const display=gs[0].display;
-        if(display&&t>=display[0])lines.push("SIGKILL at +"+ms(display[0])+" ms");
-        if(display&&t>=display[1])lines.push("Ready at +"+ms(display[1])+" ms");
-        if(t>=1000000)lines.push("",...gs.map(result));
+        const lines=["QNX 8.0.0 x86pc"], display=gs[0].display;
+        const ticks=gs.flatMap(g=>g.ticks.map(([due,at,ok],i)=>[at,"PB_TICK "+[g.mode,g.run,i,due,at,ok].join(" ")]))
+          .filter(([at])=>at<=t).sort((a,b)=>a[0]-b[0]).slice(-12).map(([,row])=>row);
+        if(display&&t>=display[1])lines.push("PB_DISPLAY "+[gs[0].run,...display].join(" "));
+        if(t>=1000000)lines.push(...gs.map(result));
+        lines.push("",...ticks);
         consoleText(lines.join("\n"));
       }
-      if(t<1100000)requestAnimationFrame(draw);else resolve();
+      if(frame===null&&t<1100000)requestAnimationFrame(draw);else resolve();
     };
     requestAnimationFrame(draw);
   });
@@ -92,6 +105,7 @@ if(location.protocol==="http:"&&new URLSearchParams(location.search).has("live")
     const line=JSON.parse(data),[type,m,a,b,c,d,e]=line.split(" ");
     if(type==="PB_TICK"){
       if(+a===1){const v=buffer.get(m)||[];v.push([+c,+d,+e]);buffer.set(m,v)}
+      if(+b%8===0){history.push(line);consoleText(history.slice(-14).join("\n"))}
       return;
     }
     if(type==="PB_CAPTURE_FAILED"){$("badge").textContent="Capture failed";feed.close()}
@@ -108,5 +122,6 @@ if(location.protocol==="http:"&&new URLSearchParams(location.search).has("live")
 }else {
   const preset=new URLSearchParams(location.search).get("scene");
   if(preset==="failure"||preset==="stats")scene=preset;
-  show();
+  if(preset==="shared"||preset==="isolated")animate([pairs[run-1][preset==="shared"?0:1]],"compare",false);
+  else show();
 }

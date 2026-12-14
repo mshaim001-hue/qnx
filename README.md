@@ -24,6 +24,12 @@ On the third scene a supervisor forcibly terminates **its own synthetic display 
 
 All measurements are from [the actual guest console](evidence/qnx8-qemu-serial.txt). QNX 8.0.0 (x86_64), one virtual CPU under QEMU TCG on Apple Silicon Docker Desktop. Each run has 50 callbacks at 20 ms intervals, 8 ms lateness threshold, and a configured 300 ms overload window where applicable. These are demo settings, not clinical thresholds or hardware guarantees. The layouts differ in both priority and process separation, so this experiment does not isolate the contribution of either change.
 
+## Video capture: a separate rerun
+
+The [video take](evidence/qnx8-qemu-video-capture.txt) is a separate QNX/QEMU capture. It had **15–21/50 late updates** (shared) versus **4–8/50** (isolated) across ten pairs. The first pair shown in the video had 18 and 8 late updates, with maximum gaps of 299.491 and 29.596 ms. The display replacement took 247.139 ms to signal ready; the loop completed all 50 callbacks, with four late (one during display downtime). The different run-to-run outcomes are why the emulator results are not a guarantee of real-time performance.
+
+Render the exact measurement set used in the video with `python3 scripts/export-replay.py evidence/qnx8-qemu-video-capture.txt demo/template.html /tmp/pulsebridge-video.html`. The checked-in browser replay still uses the baseline table above.
+
 ## Reproduce with licensed QNX SDP 8
 
 1. Use your own entitlement and [QNX Software Center](https://www.qnx.com/developers/articles/inst_6963_4.html) to install baseline `com.qnx.qnx800` to `~/qnx800` in a licensed Linux x86-64 environment. We used Ubuntu 24.04 linux/amd64 inside Docker on the Mac, an experimental host configuration. QSTI isn't needed.
