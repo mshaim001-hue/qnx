@@ -1,83 +1,23 @@
-<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PulseBridge | The screen stops. Does the loop?</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PulseBridge · QNX timing lab</title>
 <style>
-:root{color-scheme:dark;font:16px/1.5 system-ui;color:#edf8ff;background:#08121a}
-*{box-sizing:border-box}body{max-width:1060px;margin:auto;padding:clamp(20px,5vw,60px)}
-small,.muted{color:#a7c1d0}.eyebrow{font-size:.8rem;letter-spacing:.18em;color:#7de5da;font-weight:700}
-h1{font-size:clamp(2.2rem,6vw,4.5rem);line-height:.98;max-width:15ch;margin:.4em 0}
-header p{max-width:63ch}.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1rem;margin:1.8rem 0}
-button,select{font:inherit;border:1px solid #40706f;border-radius:.6rem;padding:.65rem .9rem;background:#133234;color:#f3fffd}
-button{background:#7de5da;color:#08201e;font-weight:750;cursor:pointer}
-button:focus-visible,select:focus-visible{outline:3px solid white;outline-offset:3px}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
-.card{border:1px solid #304b59;background:#10212d;border-radius:1rem;padding:1.1rem}
-.card h2{margin:0;font-size:1.2rem}.card p{margin:.35rem 0}
-.stats{font:700 1.25rem system-ui}.status{min-height:1.5rem;color:#ffd3a1;font-weight:650}
-svg{display:block;width:100%;height:auto;margin-top:.7rem}.axis{stroke:#91aabb}.window{fill:#ce7e3d;opacity:.19}
-.ok{stroke:#7de5da}.late{stroke:#ff9b83}.playhead{stroke:#fff}
-details{padding-top:1rem}.legend{display:flex;flex-wrap:wrap;gap:.4rem 1rem;padding:.6rem 0;font-size:.9rem}
-footer{margin-top:1rem;padding-top:1rem;border-top:1px solid #304b59;font-size:.88rem}
-@media(max-width:620px){.cards{grid-template-columns:1fr}}
+:root{color-scheme:dark;--muted:#b1c2dc;--blue:#85bdff;--red:#ff8b8b;--amber:#ffbc71;--border:#304467}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#153057,#0a1223 64%);color:#f4f8ff;font:16px system-ui,sans-serif}main{max-width:1920px;min-height:100svh;margin:auto;padding:clamp(18px,2.7vw,52px);display:flex;flex-direction:column;gap:20px}
+header,.bar,.figures,.axis{display:flex;align-items:center;justify-content:space-between;gap:14px}small,h2,label,.axis{color:var(--muted);text-transform:uppercase;letter-spacing:.13em;font-size:13px;font-weight:750}h1{font-size:clamp(36px,4vw,76px);letter-spacing:-.06em;line-height:1.05;margin:5px 0}p{margin:5px 0;color:var(--muted)}.badge{padding:10px 17px;border:1px solid var(--border);background:#182d4d;border-radius:99px;white-space:nowrap;font-weight:700}.bar,.controls{flex-wrap:wrap}.controls{display:flex;align-items:center;gap:8px}
+button{font:700 15px system-ui;color:inherit;background:#172844;border:1px solid var(--border);border-radius:8px;padding:10px 14px;cursor:pointer}button.primary{background:#2161db;border-color:#5289e8}button[aria-pressed=true]{box-shadow:inset 0 -3px var(--blue)}button:disabled{opacity:.5}button:focus-visible{outline:2px solid var(--blue)}
+.stage{flex:1;display:grid;grid-template-columns:minmax(215px,1fr) minmax(0,3fr);gap:16px}.console,.card,#table{border:1px solid var(--border);border-radius:16px;background:#111d32;padding:clamp(14px,1.45vw,28px)}.console pre{font:clamp(12px,1vw,17px)/1.6 ui-monospace,monospace;color:#c1d8f9;white-space:pre-wrap;overflow-wrap:anywhere}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.cards.single{grid-template-columns:1fr}.card{display:flex;justify-content:space-between;flex-direction:column;gap:12px}.card h2{margin:0}.figures{flex-wrap:wrap}.big{font-size:clamp(43px,4.2vw,84px);line-height:1;font-weight:860;letter-spacing:-.065em;white-space:nowrap;font-variant-numeric:tabular-nums}.big span{color:var(--muted);font-size:.35em;letter-spacing:0}.late{color:var(--red)}.on{color:var(--blue)}.plot{background:#0a1427;border:1px solid var(--border);border-radius:11px;overflow:hidden}.plot svg{display:block;width:100%;height:clamp(150px,26vh,330px)}.axis{font-size:10px;padding:0 9px 8px}.state{margin-top:12px;min-height:1.8em;font-size:clamp(15px,1.3vw,25px);font-weight:740}.amber{color:var(--amber)}footer{font-size:13px;color:var(--muted);margin-top:auto}
+table{border-collapse:collapse;width:100%;text-align:left;font-variant-numeric:tabular-nums}caption{text-align:left;color:var(--muted);padding:10px 0}th,td{padding:6px 10px;border-bottom:1px solid var(--border)}[hidden]{display:none!important}
+@media(max-width:900px){.stage{grid-template-columns:1fr}.console pre{max-height:110px;overflow:auto}}@media(max-width:550px){.cards{grid-template-columns:1fr}.badge{display:none}}
 </style>
 <main>
-<header><div class="eyebrow">PULSEBRIDGE · QNX 8 / QEMU · RECORDED EXPERIMENT</div>
-<h1>The screen stops. Does the loop?</h1>
-<p>Synthetic donor-heart transport demo. Replay real QNX timing records from two software layouts under the same configured display workload. No real pump, patient data, or medical measurements.</p></header>
-<div class="toolbar"><button id="replay">Replay display overload</button><label>Recorded pair <select id="pair" aria-label="Recorded pair"><option>1</option><option>2</option><option>3</option></select></label><span class="muted" id="progress" role="status">Showing full recording</span></div>
-<div class="cards">
-<section class="card"><h2>Shared display and control loop</h2><p class="muted">Display work runs inline with controller updates.</p><p class="stats" id="shared-stats"></p><div class="status" id="shared-status"></div><svg id="shared-chart" viewBox="0 0 420 90" role="img" aria-label="Shared design: real completion times, with on-time and late update marks"></svg></section>
-<section class="card"><h2>Isolated control loop</h2><p class="muted">Display work runs in a lower-priority process.</p><p class="stats" id="isolated-stats"></p><div class="status" id="isolated-status"></div><svg id="isolated-chart" viewBox="0 0 420 90" role="img" aria-label="Isolated design: real completion times, with on-time and late update marks"></svg></section>
-</div>
-<div class="legend muted"><span>Green marks: on time</span><span>Red marks: late callbacks</span><span>Amber band: configured display load</span></div>
-<details><summary>How this was measured</summary><p>One emulated x86-64 vCPU, QNX 8, 50 synthetic updates at a 20 ms interval. An update is late if delivered more than 8 ms after its scheduled slot. The simulated display does CPU work during a 300 ms window. These settings are demo inputs, not medical or device thresholds.</p></details>
-<footer class="muted">This is a replay of software timing, not a live fault injection or a measurement of organ perfusion. Results apply to this scenario and host configuration only.</footer>
+<header><div><small>PulseBridge / Robotics &amp; Medical</small><h1>The screen stops. Does the loop?</h1><p>A donor-heart transport simulation on QNX.</p></div><div class="badge" id="badge">QNX 8 · recorded</div></header>
+<div class="bar"><div class="controls"><button class="primary" id="play">Play sequence</button><button id="compare" aria-pressed="true">01 · Overload</button><button id="failure" aria-pressed="false">02 · Display killed</button><button id="stats" aria-pressed="false">Measurements</button></div><div class="controls"><button id="prev" aria-label="Previous pair">←</button><span id="run"></span><button id="next" aria-label="Next pair">→</button></div></div>
+<section class="stage" id="stage"><aside class="console"><small id="serialTitle">QNX serial · recorded</small><pre id="serial"></pre></aside><div class="cards" id="cards"></div></section>
+<section id="table" hidden></section>
+<footer>Synthetic timing on an emulator, not a medical device. Blue: on time · Coral: late · Amber: load or downtime.</footer>
 </main>
-<script type="application/json" id="evidence">__RECORDED_JSON__</script>
+<script id="evidence" type="application/json">__RECORDED_JSON__</script>
 <script>
 "use strict";
-const data=JSON.parse(document.querySelector("#evidence").textContent);
-const svgNS="http://www.w3.org/2000/svg";
-const pair=document.querySelector("#pair"), progress=document.querySelector("#progress");
-const x=(us)=>20+Math.min(us,1000000)/1000000*380;
-let frame=0;
-function node(svg,tag,attrs) {
-  const el=document.createElementNS(svgNS,tag);
-  for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,String(value));
-  svg.append(el); return el;
-}
-function draw(cut) {
-  for (const mode of ["shared","isolated"]) {
-    const r=data.find(item=>item.mode===mode && item.run===Number(pair.value));
-    const svg=document.querySelector("#"+mode+"-chart");
-    svg.replaceChildren();
-    node(svg,"rect",{x:x(201000),y:8,width:x(501000)-x(201000),height:52,class:"window"});
-    node(svg,"line",{x1:20,y1:54,x2:400,y2:54,class:"axis"});
-    const shown=r.ticks.filter(t=>t[1]<=cut);
-    for (const t of shown) node(svg,"line",{x1:x(t[1]),x2:x(t[1]),y1:t[2]?28:15,y2:53,class:t[2]?"ok":"late","stroke-width":t[2]?2:3});
-    for (const us of [0,500000,1000000]) {
-      const label=node(svg,"text",{x:x(us),y:78,fill:"#a7c1d0","font-size":11,"text-anchor":us===0?"start":us===1000000?"end":"middle"});
-      label.textContent=us/1000+" ms";
-    }
-    if (cut<1000000) node(svg,"line",{x1:x(cut),x2:x(cut),y1:7,y2:59,class:"playhead","stroke-width":2});
-    document.querySelector("#"+mode+"-stats").textContent=cut>=1000000?
-      r.late+"/50 late · "+(r.gap/1000).toFixed(1)+" ms max gap":
-      shown.filter(t=>!t[2]).length+" late so far";
-    const last=shown.length?shown[shown.length-1][1]:0;
-    document.querySelector("#"+mode+"-status").textContent=cut>=1000000?"":cut-last>40000?"No new control update":"";
-  }
-}
-pair.addEventListener("change",()=>{cancelAnimationFrame(frame); draw(1000000); progress.textContent="Showing full recording";});
-document.querySelector("#replay").addEventListener("click",()=>{
-  cancelAnimationFrame(frame);
-  const start=performance.now();
-  function animate(now) {
-    const cut=Math.max(0,Math.min(1000000,(now-start)*250));
-    draw(cut);
-    progress.textContent=cut===1000000?"Replay complete":((cut>=201000&&cut<501000)?"Display overload":"Replaying QNX recording");
-    if (cut<1000000) frame=requestAnimationFrame(animate);
-  }
-  frame=requestAnimationFrame(animate);
-});
-draw(1000000);
+__CAPTURE_JS__
 </script>
+</html>

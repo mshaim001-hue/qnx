@@ -4,7 +4,7 @@ import re
 import sys
 from pathlib import Path
 
-KEYS = {(mode, run) for mode in ("shared", "isolated") for run in (1, 2, 3)}
+KEYS = {(mode, run) for mode in ("shared", "isolated") for run in range(1, 11)} | {("kill", 1)}
 
 
 def parse(log):
@@ -18,6 +18,7 @@ def parse(log):
         raise ValueError("Missing QNX 8 guest identification")
     runs = {}
     summaries = {}
+    display = None
     for line in data:
         fields = line.split()
         if not fields:
@@ -35,6 +36,11 @@ def parse(log):
             if (ok and actual - due > 8000) or (not ok and actual - due < 8000):
                 raise ValueError(f"Inconsistent timing flag in {key}")
             ticks.append([due, actual, ok])
+        elif fields[0] == "PB_DISPLAY" and len(fields) == 4:
+            run, killed, ready = map(int, fields[1:])
+            if display is not None or run != 1 or not 201000 <= killed < ready < 980000 or ready-killed < 239999:
+                raise ValueError("Invalid display recovery")
+            display = [killed, ready]
         elif fields[0] == "PB_RESULT" and len(fields) == 6:
             mode = fields[1]
             run, count, late, gap = map(int, fields[2:])
@@ -44,7 +50,7 @@ def parse(log):
             summaries[key] = [count, late, gap]
         elif line.startswith("PB_"):
             raise ValueError(f"Malformed evidence: {line}")
-    if runs.keys() != KEYS or summaries.keys() != KEYS:
+    if runs.keys() != KEYS or summaries.keys() != KEYS or display is None:
         raise ValueError("Incomplete matched dataset")
     evidence = []
     for mode, run in sorted(KEYS):
@@ -54,7 +60,7 @@ def parse(log):
         observed_gap = max(b[1] - a[1] for a, b in zip(ticks, ticks[1:]))
         if count != 50 or len(ticks) != count or late != sum(not t[2] for t in ticks) or abs(gap - observed_gap) > 1:
             raise ValueError(f"Summary does not match ticks in {key}")
-        evidence.append(dict(mode=mode, run=run, count=count, late=late, gap=gap, ticks=ticks))
+        evidence.append(dict(mode=mode, run=run, count=count, late=late, gap=gap, ticks=ticks, display=display if mode == "kill" else None))
     return evidence
 
 
@@ -63,6 +69,9 @@ def main():
     content = template.read_text()
     if content.count("__RECORDED_JSON__") != 1:
         raise ValueError("Template must contain exactly one evidence marker")
+    if content.count("__CAPTURE_JS__") != 1:
+        raise ValueError("Missing capture script marker")
+    content = content.replace("__CAPTURE_JS__", template.with_name("capture.js").read_text())
     evidence = parse(serial.read_text(errors="replace"))
     output.write_text(content.replace("__RECORDED_JSON__", json.dumps(evidence, separators=(",", ":"))))
     for g in evidence:

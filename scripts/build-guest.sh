@@ -13,10 +13,11 @@ printf '[perms=0755] pulsebridge=%s/pulsebridge\n' "$PWD" > local/snippets/data_
 cat > local/snippets/post_start.custom <<'BOOT'
 echo PB_BOOT_BEGIN
 uname -srm
-for pb_i in 1 2 3; do
+for pb_i in 1 2 3 4 5 6 7 8 9 10; do
   /data/pulsebridge shared "$pb_i" || exit 1
   /data/pulsebridge isolated "$pb_i" || exit 1
 done
+/data/pulsebridge kill 1 || exit 1
 echo PB_BOOT_END
 BOOT
 mkqnximage --type=qemu --arch=x86_64 --graphics=no --ssh-ident=none --build
