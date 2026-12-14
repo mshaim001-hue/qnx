@@ -2,9 +2,15 @@
 
 A **synthetic** donor-heart transport timing experiment for Robotics & Medical. No medical device, physiological model, or physical pump is involved.
 
+## Latest result
+
+**Emulator timing, not a medical device.** PulseBridge uses QNX to compare a synthetic periodic loop with display work inline versus in a separate, lower-priority process. It also measures how long a supervised display takes to come back after termination.
+
+In the latest QNX 8/QEMU run, across ten matched pairs of 50 updates, the shared loop had **14–15 late updates** per run versus **0** in the isolated layout. The greatest observed update gaps were **299.570 ms** and **24.989 ms**, respectively. In the separate display-fault trial, the replacement reported ready after **245.393 ms**. There was one late update after recovery and none during display downtime. These are observations from an emulator, not guaranteed behavior or measures of physical flow.
+
 ## Watch or record
 
-**Offline:** Open [demo/index.html](demo/index.html). The default view compares a matched pair. Use **Play sequence** or the **Display killed** and **Measurements** controls. Timeline animation follows measured guest timestamps at 1×.
+**Offline:** Open [demo/index.html](demo/index.html). The default view compares a matched pair from the final recording. Use **Play sequence** or the **Display killed** and **Measurements** controls. Timeline animation follows measured guest timestamps at 1×.
 
 **Live on Mac:** with the new guest disk from the build steps below, run:
 ```sh
@@ -12,7 +18,7 @@ python3 scripts/capture.py /path/to/disk-qemu
 ```
 It opens a loopback-only browser view: guest serial on the left and the three scenes on the right (shared, isolated, display killed). The run starts when the browser connects. QNX buffers the measurements during each one-second trial and emits them after it, so serial output doesn't perturb the timed loop; the browser then animates those measured timestamps. The browser's **Measurements** tab shows the checked-in baseline, not aggregate statistics from an in-progress capture. Full-screen the browser for a 16:9 recording. Press Ctrl-C to close the local capture server.
 
-## What was measured
+## First measurement set (baseline)
 
 | Scenario | Late updates (per 50) | Longest measured gap, min–max |
 | --- | --- | --- |
@@ -28,7 +34,7 @@ All measurements are from [the actual guest console](evidence/qnx8-qemu-serial.t
 
 The [rehearsal take](evidence/qnx8-qemu-video-capture.txt) is a separate QNX/QEMU capture. It had **15–21/50 late updates** (shared) versus **4–8/50** (isolated) across ten pairs. The first pair in that rehearsal had 18 and 8 late updates, with maximum gaps of 299.491 and 29.596 ms. The display replacement took 247.139 ms to signal ready; the loop completed all 50 callbacks, with four late (one during display downtime). The different run-to-run outcomes are why the emulator results are not a guarantee of real-time performance.
 
-Render the rehearsal measurement set with `python3 scripts/export-replay.py evidence/qnx8-qemu-video-capture.txt demo/template.html /tmp/pulsebridge-video.html`. The checked-in browser replay still uses the baseline table above.
+Render the rehearsal measurement set with `python3 scripts/export-replay.py evidence/qnx8-qemu-video-capture.txt demo/template.html /tmp/pulsebridge-video.html`. The default browser replay uses the separate final capture below.
 
 ## Final video: recorded after the experiment
 
@@ -52,3 +58,7 @@ The screen recording is a replay of this genuine console capture. It is not a li
    ```
    The emulator has no external networking, no published ports, read-only image input, and a disposable overlay. The exporter requires all 10 matched pairs, the supervised fault scene, and consistent guest measurements.
 4. For recording, use the same disk with `scripts/capture.py`. No SDK, disk, credential, or license values belong in Git.
+
+## License
+
+MIT. See [LICENSE](LICENSE). QNX SDP, binaries, and guest images are not included or covered by this license.
