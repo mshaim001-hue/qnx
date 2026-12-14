@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PulseBridge | The screen stops. Does the loop?</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui;color:#edf8ff;background:#08121a}
+*{box-sizing:border-box}body{max-width:1060px;margin:auto;padding:clamp(20px,5vw,60px)}
+small,.muted{color:#a7c1d0}.eyebrow{font-size:.8rem;letter-spacing:.18em;color:#7de5da;font-weight:700}
+h1{font-size:clamp(2.2rem,6vw,4.5rem);line-height:.98;max-width:15ch;margin:.4em 0}
+header p{max-width:63ch}.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1rem;margin:1.8rem 0}
+button,select{font:inherit;border:1px solid #40706f;border-radius:.6rem;padding:.65rem .9rem;background:#133234;color:#f3fffd}
+button{background:#7de5da;color:#08201e;font-weight:750;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid white;outline-offset:3px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.card{border:1px solid #304b59;background:#10212d;border-radius:1rem;padding:1.1rem}
+.card h2{margin:0;font-size:1.2rem}.card p{margin:.35rem 0}
+.stats{font:700 1.25rem system-ui}.status{min-height:1.5rem;color:#ffd3a1;font-weight:650}
+svg{display:block;width:100%;height:auto;margin-top:.7rem}.axis{stroke:#91aabb}.window{fill:#ce7e3d;opacity:.19}
+.ok{stroke:#7de5da}.late{stroke:#ff9b83}.playhead{stroke:#fff}
+details{padding-top:1rem}.legend{display:flex;flex-wrap:wrap;gap:.4rem 1rem;padding:.6rem 0;font-size:.9rem}
+footer{margin-top:1rem;padding-top:1rem;border-top:1px solid #304b59;font-size:.88rem}
+@media(max-width:620px){.cards{grid-template-columns:1fr}}
+</style>
+<main>
+<header><div class="eyebrow">PULSEBRIDGE · QNX 8 / QEMU · RECORDED EXPERIMENT</div>
+<h1>The screen stops. Does the loop?</h1>
+<p>Synthetic donor-heart transport demo. Replay real QNX timing records from two software layouts under the same configured display workload. No real pump, patient data, or medical measurements.</p></header>
+<div class="toolbar"><button id="replay">Replay display overload</button><label>Recorded pair <select id="pair" aria-label="Recorded pair"><option>1</option><option>2</option><option>3</option></select></label><span class="muted" id="progress" role="status">Showing full recording</span></div>
+<div class="cards">
+<section class="card"><h2>Shared display and control loop</h2><p class="muted">Display work runs inline with controller updates.</p><p class="stats" id="shared-stats"></p><div class="status" id="shared-status"></div><svg id="shared-chart" viewBox="0 0 420 90" role="img" aria-label="Shared design: real completion times, with on-time and late update marks"></svg></section>
+<section class="card"><h2>Isolated control loop</h2><p class="muted">Display work runs in a lower-priority process.</p><p class="stats" id="isolated-stats"></p><div class="status" id="isolated-status"></div><svg id="isolated-chart" viewBox="0 0 420 90" role="img" aria-label="Isolated design: real completion times, with on-time and late update marks"></svg></section>
+</div>
+<div class="legend muted"><span>Green marks: on time</span><span>Red marks: late callbacks</span><span>Amber band: configured display load</span></div>
+<details><summary>How this was measured</summary><p>One emulated x86-64 vCPU, QNX 8, 50 synthetic updates at a 20 ms interval. An update is late if delivered more than 8 ms after its scheduled slot. The simulated display does CPU work during a 300 ms window. These settings are demo inputs, not medical or device thresholds.</p></details>
+<footer class="muted">This is a replay of software timing, not a live fault injection or a measurement of organ perfusion. Results apply to this scenario and host configuration only.</footer>
+</main>
+<script type="application/json" id="evidence">[{"mode":"isolated","run":1,"count":50,"late":0,"gap":24553,"ticks":[[0,1995,1],[20000,20902,1],[40000,41436,1],[60000,61463,1],[80000,81974,1],[100000,101797,1],[120000,123395,1],[140000,141303,1],[160000,161409,1],[180000,184836,1],[200000,200552,1],[220000,221348,1],[240000,244869,1],[260000,261309,1],[280000,284849,1],[300000,304112,1],[320000,322549,1],[340000,344356,1],[360000,364048,1],[380000,381786,1],[400000,402330,1],[420000,420350,1],[440000,440674,1],[460000,465228,1],[480000,481165,1],[500000,505144,1],[520000,521016,1],[540000,542211,1],[560000,564799,1],[580000,581709,1],[600000,604047,1],[620000,624263,1],[640000,642172,1],[660000,664936,1],[680000,680826,1],[700000,701168,1],[720000,722951,1],[740000,742961,1],[760000,761669,1],[780000,782897,1],[800000,803840,1],[820000,823398,1],[840000,840617,1],[860000,864531,1],[880000,882381,1],[900000,904099,1],[920000,921112,1],[940000,941020,1],[960000,961931,1],[980000,983068,1]]},{"mode":"isolated","run":2,"count":50,"late":0,"gap":25027,"ticks":[[0,6498,1],[20000,24716,1],[40000,45295,1],[60000,61807,1],[80000,81981,1],[100000,106050,1],[120000,123167,1],[140000,145164,1],[160000,162156,1],[180000,181428,1],[200000,204396,1],[220000,225117,1],[240000,244988,1],[260000,261344,1],[280000,282192,1],[300000,302595,1],[320000,324407,1],[340000,343124,1],[360000,365433,1],[380000,381268,1],[400000,401176,1],[420000,426204,1],[440000,444840,1],[460000,461427,1],[480000,482200,1],[500000,501246,1],[520000,525159,1],[540000,543299,1],[560000,562755,1],[580000,581949,1],[600000,604238,1],[620000,624270,1],[640000,643358,1],[660000,665220,1],[680000,682957,1],[700000,703398,1],[720000,722016,1],[740000,741972,1],[760000,761174,1],[780000,782706,1],[800000,801707,1],[820000,824095,1],[840000,843137,1],[860000,865455,1],[880000,883242,1],[900000,902644,1],[920000,921699,1],[940000,941309,1],[960000,963270,1],[980000,982545,1]]},{"mode":"isolated","run":3,"count":50,"late":0,"gap":24980,"ticks":[[0,1737,1],[20000,23417,1],[40000,42073,1],[60000,62850,1],[80000,84067,1],[100000,104321,1],[120000,124956,1],[140000,141859,1],[160000,165808,1],[180000,182145,1],[200000,201062,1],[220000,222994,1],[240000,243657,1],[260000,261639,1],[280000,285704,1],[300000,302114,1],[320000,325404,1],[340000,341577,1],[360000,361021,1],[380000,381086,1],[400000,403853,1],[420000,422975,1],[440000,444300,1],[460000,462593,1],[480000,484181,1],[500000,502177,1],[520000,522561,1],[540000,545371,1],[560000,564569,1],[580000,581805,1],[600000,601544,1],[620000,621815,1],[640000,642562,1],[660000,661263,1],[680000,683028,1],[700000,703087,1],[720000,721115,1],[740000,746096,1],[760000,764811,1],[780000,783644,1],[800000,801351,1],[820000,825494,1],[840000,841987,1],[860000,861460,1],[880000,882424,1],[900000,905812,1],[920000,921405,1],[940000,941174,1],[960000,962881,1],[980000,985334,1]]},{"mode":"shared","run":1,"count":50,"late":14,"gap":299816,"ticks":[[0,7032,1],[20000,21919,1],[40000,42965,1],[60000,65171,1],[80000,84066,1],[100000,101369,1],[120000,122042,1],[140000,141669,1],[160000,164324,1],[180000,182588,1],[200000,201188,1],[220000,501004,0],[240000,501005,0],[260000,501005,0],[280000,501005,0],[300000,501006,0],[320000,501006,0],[340000,501006,0],[360000,501006,0],[380000,501007,0],[400000,501007,0],[420000,501007,0],[440000,501007,0],[460000,501008,0],[480000,501008,0],[500000,501008,1],[520000,523097,1],[540000,544098,1],[560000,562778,1],[580000,581000,1],[600000,601269,1],[620000,622564,1],[640000,641490,1],[660000,665397,1],[680000,684052,1],[700000,702750,1],[720000,723916,1],[740000,745469,1],[760000,762033,1],[780000,781796,1],[800000,805905,1],[820000,821384,1],[840000,842115,1],[860000,861255,1],[880000,881765,1],[900000,905815,1],[920000,922829,1],[940000,941731,1],[960000,961318,1],[980000,981563,1]]},{"mode":"shared","run":2,"count":50,"late":14,"gap":298339,"ticks":[[0,1816,1],[20000,23727,1],[40000,44412,1],[60000,62980,1],[80000,83469,1],[100000,101981,1],[120000,122204,1],[140000,146148,1],[160000,163320,1],[180000,182910,1],[200000,202661,1],[220000,501001,0],[240000,501002,0],[260000,501002,0],[280000,501002,0],[300000,501002,0],[320000,501003,0],[340000,501003,0],[360000,501003,0],[380000,501004,0],[400000,501004,0],[420000,501004,0],[440000,501004,0],[460000,501005,0],[480000,501005,0],[500000,501005,1],[520000,525381,1],[540000,541021,1],[560000,565855,1],[580000,584530,1],[600000,601012,1],[620000,621758,1],[640000,645532,1],[660000,663510,1],[680000,685519,1],[700000,703351,1],[720000,722455,1],[740000,742151,1],[760000,761769,1],[780000,785834,1],[800000,803832,1],[820000,821331,1],[840000,846063,1],[860000,863447,1],[880000,884474,1],[900000,905350,1],[920000,923244,1],[940000,943968,1],[960000,965556,1],[980000,981711,1]]},{"mode":"shared","run":3,"count":50,"late":14,"gap":298717,"ticks":[[0,979,1],[20000,20522,1],[40000,44437,1],[60000,61031,1],[80000,82575,1],[100000,104726,1],[120000,121550,1],[140000,143713,1],[160000,164258,1],[180000,181296,1],[200000,202284,1],[220000,501001,0],[240000,501002,0],[260000,501002,0],[280000,501003,0],[300000,501003,0],[320000,501003,0],[340000,501003,0],[360000,501004,0],[380000,501004,0],[400000,501004,0],[420000,501004,0],[440000,501005,0],[460000,501005,0],[480000,501005,0],[500000,501006,1],[520000,522171,1],[540000,544427,1],[560000,563918,1],[580000,583379,1],[600000,600687,1],[620000,620381,1],[640000,644684,1],[660000,663371,1],[680000,680433,1],[700000,700540,1],[720000,725197,1],[740000,741122,1],[760000,764850,1],[780000,783664,1],[800000,803422,1],[820000,821224,1],[840000,840900,1],[860000,863333,1],[880000,883604,1],[900000,900971,1],[920000,920542,1],[940000,943607,1],[960000,961462,1],[980000,984277,1]]}]</script>
+<script>
+"use strict";
+const data=JSON.parse(document.querySelector("#evidence").textContent);
+const svgNS="http://www.w3.org/2000/svg";
+const pair=document.querySelector("#pair"), progress=document.querySelector("#progress");
+const x=(us)=>20+Math.min(us,1000000)/1000000*380;
+let frame=0;
+function node(svg,tag,attrs) {
+  const el=document.createElementNS(svgNS,tag);
+  for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,String(value));
+  svg.append(el); return el;
+}
+function draw(cut) {
+  for (const mode of ["shared","isolated"]) {
+    const r=data.find(item=>item.mode===mode && item.run===Number(pair.value));
+    const svg=document.querySelector("#"+mode+"-chart");
+    svg.replaceChildren();
+    node(svg,"rect",{x:x(201000),y:8,width:x(501000)-x(201000),height:52,class:"window"});
+    node(svg,"line",{x1:20,y1:54,x2:400,y2:54,class:"axis"});
+    const shown=r.ticks.filter(t=>t[1]<=cut);
+    for (const t of shown) node(svg,"line",{x1:x(t[1]),x2:x(t[1]),y1:t[2]?28:15,y2:53,class:t[2]?"ok":"late","stroke-width":t[2]?2:3});
+    for (const us of [0,500000,1000000]) {
+      const label=node(svg,"text",{x:x(us),y:78,fill:"#a7c1d0","font-size":11,"text-anchor":us===0?"start":us===1000000?"end":"middle"});
+      label.textContent=us/1000+" ms";
+    }
+    if (cut<1000000) node(svg,"line",{x1:x(cut),x2:x(cut),y1:7,y2:59,class:"playhead","stroke-width":2});
+    document.querySelector("#"+mode+"-stats").textContent=cut>=1000000?
+      r.late+"/50 late · "+(r.gap/1000).toFixed(1)+" ms max gap":
+      shown.filter(t=>!t[2]).length+" late so far";
+    const last=shown.length?shown[shown.length-1][1]:0;
+    document.querySelector("#"+mode+"-status").textContent=cut>=1000000?"":cut-last>40000?"No new control update":"";
+  }
+}
+pair.addEventListener("change",()=>{cancelAnimationFrame(frame); draw(1000000); progress.textContent="Showing full recording";});
+document.querySelector("#replay").addEventListener("click",()=>{
+  cancelAnimationFrame(frame);
+  const start=performance.now();
+  function animate(now) {
+    const cut=Math.max(0,Math.min(1000000,(now-start)*250));
+    draw(cut);
+    progress.textContent=cut===1000000?"Replay complete":((cut>=201000&&cut<501000)?"Display overload":"Replaying QNX recording");
+    if (cut<1000000) frame=requestAnimationFrame(animate);
+  }
+  frame=requestAnimationFrame(animate);
+});
+draw(1000000);
+</script>
